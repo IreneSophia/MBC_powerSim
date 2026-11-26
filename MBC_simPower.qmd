@@ -1,0 +1,704 @@
+---
+title: "Simulation-based power and sensitivity"
+author: "Irene Sophia Plank"
+format: 
+  revealjs:
+    fragments: true
+    echo: true
+    fontsize: 28px
+    slide-number: true
+references:
+  - id: gambarotaOrdinalRegressionModels2024
+    type: article-journal
+    title: "Ordinal regression models made easy: A tutorial on parameter interpretation, data simulation and power analysis"
+    author:
+      - family: Gambarota
+        given: Filippo
+      - family: Altoè
+        given: Gianmarco
+    container-title: "International Journal of Psychology"
+    volume: "59"
+    issue: "6"
+    page: "1263-1292"
+    issued:
+      date-parts:
+        - [2024]
+    DOI: "10.1002/ijop.13243"
+---
+
+# Introduction
+
+## Two possible worlds: true or null effect
+
+::: {.incremental}
+- If the effect **really** exists, then...
+  - true positive
+  - false negative
+- If the effect **does not** exist, then...
+  - false positive
+  - true negative
+- Null hypothesis significance testing / frequentist stats focus on a null effect world
+  - if p-value smaller than alpha, conclude effect (false positive rate < alpha)
+  - if not, then we stick with our null world (Honorary mention for equivalence tests)
+:::
+
+## The problem
+
+::: {.incremental}
+- In real life, we don't know whether an effect exists
+- While we set the false positive rate, how can we know the true positive rate?
+- Simulations allow us to build our own worlds
+- We can build a world with an effect
+  - Power = true positive / (true positive + false negative)
+- We can build a world without an effect
+  - Check whether our false positive rate is smaller than alpha
+:::
+
+## Power and sensitivity
+
+**Power is a property of a specific statistical test**
+
+How likely am I to detect a true effect with **this** statistical model?
+
+- Power analysis: how much data do I need to collect to achieve 90% power?
+- Sensitivity analysis: what's the smallest effect I can detect with 90% power?
+
+Multiverse: varying number of participants, effect sizes, variance...
+
+What can I detect in this simulated world (with the resources I have)?
+
+## Steps
+
+::: {.incremental}
+True effect world
+
+1.  Simulate a dataset with a true effect of size *x* and *n* subjects
+2.  Run the exact model - significant? (Honorary mention: also works with Bayesian)
+3.  Do this a few hundred times
+4.  Power = significant / total
+5.  Vary *n* and/or *x*
+
+Null effect world
+
+1.  Simulate a dataset with a **null** effect and *n* subjects
+2.  Run the exact model - significant? (Or even equivalent!)
+3.  Do this a few hundred times
+4.  significant / total should be smaller than alpha
+
+:::
+
+## Roadmap for today
+
+Focus on linear (mixed) models - allow you to do anything you want!
+
+1. Linear model based on mathematical formula
+2. Linear mixed model using the `simr` package
+3. Linear model for ordinal outcome based on Gambarota & Altoé [-@gambarotaOrdinalRegressionModels2024]
+
+All scripts and outputs are shared on [GitHub](https://github.com/IreneSophia/MBC_powerSim).
+
+# Linear model
+
+## Describe our model
+
+Absolutely made-up example looking at height of basketball and rugby players.
+
+$$y_i = \beta_0 + \beta_1 x_i + \epsilon_i, \quad \epsilon_i \sim \mathcal{N}(0, \sigma^2)$$
+
+* $y_i$: Height for participant $i$
+* $x_i \in \{-1, 1\}$: Sport [$-1$ = Rugby, $+1$ = Basketball]
+* $\beta_0$: Overall mean or Intercept [$x_i = 0$]
+* $\beta_1$: Half the difference between groups $\left[\frac{(\mu_{+1} - \mu_{-1})}{2}\right]$
+* $\sigma^2$: Residual variance
+
+## Build our design matrix
+
+```{r design}
+library(tidyverse)
+
+n = 40 # number of participants
+
+# create the design matrix - everything but the actual values
+df.design = data.frame(
+  Sport = rep(c("Basketball", "Rugby"), each = n / 2) |> factor(),
+  subID = sprintf("subID-%02d", 1:n))
+
+head(df.design, n = 2)
+tail(df.design, n = 2)
+
+# set the contrasts
+contrasts(df.design$Sport) = contr.sum(2)
+contrasts(df.design$Sport)
+
+```
+
+## Build our world and create one dataset
+
+$$y_i = \beta_0 + \beta_1 x_i + \epsilon_i, \quad \epsilon_i \sim \mathcal{N}(0, \sigma^2)$$
+
+```{r world}
+
+beta_0 = 170   # Intercept 
+beta_1 =  10   # Sport type effect
+sigma  =  50   # Residual 
+set.seed(2468) # makes this example reproducible
+
+# simulate some data
+df.sim = df.design |> 
+  mutate(
+    # map groups to means
+    mu = if_else(Sport == "Basketball", beta_0 + beta_1, beta_0 - beta_1),
+    # add error term
+    simBH = mu + rnorm(n(), mean = 0, sd = sigma)
+  )
+
+head(df.sim)
+
+```
+
+## Check our assumptions
+
+```{r check}
+summary(df.sim)
+```
+
+- Minimum of 91cm???
+- Maximum of 270cm???
+
+Always check your data and assess whether it fits what you know about the world - which is often more than we think!
+
+## Build our world and create one dataset, pt. 2
+
+```{r new_world}
+
+beta_0 = 190   # Intercept 
+beta_1 =   5   # Sport type effect
+sigma  =  10   # Residual 
+set.seed(2648) # makes this example reproducible
+
+# simulate some data
+df.sim = df.design |> 
+  mutate(
+    # map groups to means
+    mu = if_else(Sport == "Basketball", beta_0 + beta_1, beta_0 - beta_1),
+    # add error term
+    simBH = mu + rnorm(n(), mean = 0, sd = sigma)
+  )
+
+summary(df.sim)
+
+```
+
+## Run our model
+
+```{r model1}
+m1 = lm(simBH ~ Sport, data = df.sim)
+summary(m1)
+```
+
+## How do we do this many times?
+
+```{r simfunc}
+simSportLM = function(nGroup, beta_0, beta_1, sigma) {
+  # total sample size
+  n = nGroup*2
+  # create the design matrix
+  df.design = data.frame(
+    Sport = rep(c("Basketball", "Rugby"), each = nGroup) |> factor(),
+    subID = sprintf("subID-%02d", 1:n))
+  # set the contrasts again
+  contrasts(df.design$Sport) = contr.sum(2)
+  # simulate some data
+  df.sim = df.design |> 
+    mutate(
+      # map groups to means
+      mu = if_else(Sport == "Basketball", beta_0 + beta_1, beta_0 - beta_1),
+      # add error term
+      simBH = mu + rnorm(n(), mean = 0, sd = sigma)
+    )
+  # run model
+  m.sim = lm(simBH ~ Sport, data = df.sim)
+  return(m.sim)
+}
+```
+
+## Quick sanity check
+
+```{r sanity_check}
+set.seed(2648)
+# initial model
+broom::tidy(m1)
+# model with function
+nGroup = n/2
+m2 = simSportLM(nGroup, beta_0, beta_1, sigma)
+broom::tidy(m2)
+
+```
+
+## Loop it!
+
+```{r loop1}
+# set the number of simulations
+nsim = 1000
+# initialise a dataframe
+df.out = data.frame()
+
+# loop through the simulations
+for (i in 1:nsim) {
+  # use the function
+  m.sim = simSportLM(nGroup, beta_0, beta_1, sigma)
+  # add the results to the dataframe
+  df.out = rbind(df.out, 
+                 # create a dataframe out of the model output
+                 broom::tidy(m.sim) |> 
+                   # add the simulation number
+                   mutate(simID = i))
+}
+head(df.out)
+```
+
+## Calculate power
+::: {.fragment}
+```{r power1}
+# calculate the power for an undirected test
+df.out |>
+  filter(term == "Sport1") |>
+  summarise(
+    power = sum(p.value < 0.05) / n()
+  )
+```
+:::
+
+::: {.fragment}
+```{r power2}
+#... and for the directed test
+df.out |>
+  filter(term == "Sport1") |>
+  summarise(
+    power = sum((p.value < 0.10) & estimate > 0) / n()
+  )
+```
+:::
+
+## Quick check in the null world
+
+```{r null_loop}
+# set the number of simulations
+set.seed(1038)
+# initialise a dataframe
+df.out = data.frame()
+# loop through the simulations
+for (i in 1:nsim) {
+  # use the function
+  m.sim = simSportLM(nGroup, beta_0, 0, sigma)
+  # add the results to the dataframe
+  df.out = rbind(df.out, 
+                 # create a dataframe out of the model output
+                 broom::tidy(m.sim) |> 
+                   # add the simulation number
+                   mutate(simID = i))
+}
+df.out |>
+  filter(term == "Sport1") |>
+  summarise(
+    false_positives = sum(p.value < 0.05) / n(),
+    false_positives_direct = sum((p.value < 0.10) & estimate > 0) / n()
+  )
+```
+
+## Change the number of subjects
+
+```{r loop2}
+# initialise a dataframe
+df.out = data.frame()
+set.seed(1027)
+# loop through the number of subjects
+for (nGroup in seq(16, 30, 2)) {
+  # loop through the simulations
+  for (i in 1:nsim) {
+    # run model
+    m.sim = simSportLM(nGroup, beta_0, beta_1, sigma)
+    # add the results to the dataframe
+    df.out = rbind(df.out, 
+                   # create a dataframe out of the model output
+                   broom::tidy(m.sim) |> 
+                     # add some info
+                     mutate(simID = i, nos = nGroup*2,
+                            beta = beta_1))
+  }
+}
+head(df.out)
+```
+
+## Visualise the results
+
+```{r power_curve}
+#| fig-dpi: 450
+#| fig-align: center
+# plot the power curve
+df.out |> filter(term == "Sport1") |> group_by(nos, beta) |>
+  summarise(power = sum(p.value < 0.05) / n(),.groups = "drop") |>
+  ggplot(aes(x = nos, y = power, fill = beta, colour = beta)) +
+  geom_hline(yintercept = 0.9) + geom_line(linewidth = 2.5) + 
+  theme_bw(base_size = 24) + ylim(c(0, 1)) + 
+  theme(legend.position = "none")
+```
+
+## Now, we can vary whatever we want
+
+Code is on GitHub, running it takes about 30min, so I provide it in the `_output` folder. 
+
+```{r sens_power}
+#| echo: False
+#| fig-align: center
+#| fig-dpi: 450
+# toggle whether it should be recomputed or loaded
+recompute = F
+if (recompute) {
+  df.out = data.frame()
+  set.seed(1994)
+  tictoc::tic()
+  # loop through the error term
+  for (s in c(10, 15, 20)) {
+    
+    # loop through the effect sizes
+    for (beta_1 in seq(5, 25, 5)) {
+  
+      # loop through the number of subjects
+      for (nGroup in seq(10, 50, 5)) {
+        
+        # loop through the simulations
+        for (i in 1:nsim) {
+          
+          # run model
+          m.sim = simSportLM(nGroup, beta_0, beta_1, s)
+          
+          # add the results to the dataframe
+          df.out = rbind(df.out, 
+                         # create a dataframe out of the model output
+                         broom::tidy(m.sim) |> 
+                           # add some info
+                           mutate(simID = i, nos = nGroup*2,
+                                  beta = beta_1, sigma = s))
+              
+        }
+      }
+    }
+  }
+  tictoc::toc()
+  saveRDS(df.out, file.path("_output", "simLM.rds"))
+} else {
+  df.out = readRDS(file.path("_output", "simLM.rds"))
+}
+
+# calculate power
+df.out |> filter(term == "Sport1") |> group_by(nos, beta, sigma) |>
+  summarise(power = sum(p.value < 0.05) / n(), .groups = "drop") |>
+  mutate(beta = factor(beta), sigma = sprintf("sigma-%02d", sigma)) |>
+  ggplot(aes(x = nos, y = power, colour = beta)) +
+  geom_line(alpha = 0.75, linewidth = 2) + geom_hline(yintercept = 0.9) +
+  theme_bw(base_size = 18) + facet_grid(. ~ sigma) + ylim(c(0, 1)) + 
+  scale_color_brewer(palette = "Dark2") + 
+  theme(legend.position = "inside", legend.direction = "horizontal",
+        legend.position.inside = c(0.3, 0.1))
+```
+
+# Linear MIXED models
+
+## Build our design matrix
+
+- 2x2 mixed design
+- One measurement per Condition
+
+```{r lmm_design}
+# setup
+nos = 50
+# create the design matrix
+df.design = expand_grid(
+  subID = sprintf("sub-%02d", 1:nos),
+  Condition = c("easy", "hard")) |>
+  mutate(
+    Group     = rep(c("A", "B"), each = nos)
+  ) |> mutate_if(is.character, as.factor)
+# set the contrasts
+contrasts(df.design$Condition) = contr.sum(2)
+contrasts(df.design$Group)     = contr.sum(2)
+# inspect the matrix
+head(df.design)
+```
+
+## Use the `simr` package
+
+```{r simr}
+library(simr)
+# create a model - alternatively you can also plug in an existing model here
+model = makeLmer(y ~ Group * Condition + (1 | subID), 
+                 fixef   = c(0, 0.3, 0.2, 0), # Intercept, main Group, main Condition, interaction
+                 VarCorr = 0.2, # random intercept
+                 sigma   = 0.5, # residual variance
+                 data    = df.design)
+
+# use internal function to compute power for the specified number of subjects
+powerSim(model, nsim = 100, test = fixed("Group", "anova"), 
+         seed = 7092, progress = F)
+# compute power for different numbers of subject
+powerCurve(model, test = fixed("Group", "anova"), along = "subID", nsim = 100,
+           breaks = seq(30, 50, 10), seed = 9782, progress = F)
+```
+
+## Adding trials into the mix
+
+```{r design_trials}
+# number of subjects and trials
+nos = 50
+not = 40 # per Condition
+# create the design matrix
+df.design = expand_grid(
+  subID = sprintf("sub-%02d", 1:nos),
+  Trial = 1:not,
+  Condition = c("easy", "hard")) |>
+  mutate(
+    Group     = rep(c("A", "B"), each = nos*not)
+  ) |> mutate_if(is.character, as.factor)
+# set the contrasts
+contrasts(df.design$Condition) = contr.sum(2)
+contrasts(df.design$Group)     = contr.sum(2)
+# inspect the design matrix
+head(df.design, n = 3)
+head(df.design |> count(subID, Condition, Group), n = 3)
+```
+
+## Adding trials into the mix - covariance matrix
+
+Model formula: 
+
+`y ~ Group * Condition + (Condition | subID) + (Group * Condition | Trial)`
+
+To make this slightly easier, we are going to assume that all correlations are 0.
+
+```{r cov_matrix}
+
+# now, we want to have intercepts and slopes
+VarSub = diag(c(0.5, 0.3)) # Intercept, Condition
+VarSub
+
+VarTrl = diag(c(0.3, 0.1, 0.1, 0.05)) # Intercept, Group, Condition, Interaction
+VarTrl
+
+```
+
+## Adding trials into the mix - building the model
+
+```{r lmm_trials}
+# create a model
+model = makeLmer(y ~ Group * Condition + (Condition | subID) + (Group * Condition | Trial), 
+                 fixef   = c(0, 0.4, 0.2, 0), # Intercept, main Group, main Condition, interaction
+                 VarCorr = list(VarSub, VarTrl),
+                 sigma   = 0.5, # residual variance
+                 data    = df.design)
+# doing enough simulations takes a few minutes, so here's a recompute switch again
+recompute = F
+if (recompute) {
+  lmm.power = powerSim(model, nsim = 500, test = fixed("Group", method = "anova"), 
+                       seed = 1937, progress = F) 
+  saveRDS(lmm.power, file.path("_output", "simLMM.rds")) 
+} else {
+  # or we load the simulation provided in the output folder
+  lmm.power = readRDS(file.path("_output", "simLMM.rds"))
+}
+lmm.power
+
+```
+
+(The warning is about the interpretation of a main effect in the presence of an interaction)
+
+## What happens when I aggregate across trials?
+
+- Use `simr::makeLmer` to create the model and `simr::doSim` to simulate one dataset
+- Calculate mean value of all 40 trials for each Condition
+- Run the simpler model for this data, with only a random intercept for participants
+
+::: {.fragment}
+```{r full_agg}
+#| echo: False
+
+library(lmerTest)
+recompute = F
+df.out = data.frame()
+if (recompute) {
+  # loop through null, medium, and large effect
+  for (beta in c(0, 0.2, 0.4)) {
+    # create a model
+    model = makeLmer(y ~ Group * Condition + (Condition | subID) + (Group * Condition | Trial), 
+                     fixef = c(0, beta, 0.2, 0), VarCorr = list(VarSub, VarTrl), sigma = 0.5, data = df.design)
+    # loop through the simulations
+    for (i in 1:500) {
+      # simulate the data
+      df.design$y = doSim(model, seed = 382+i)
+      # run the full model
+      m.full = lmer(y ~ Group * Condition + (Condition | subID) + (Group * Condition | Trial), 
+                    data = df.design)
+      # add the results to the dataframe
+      df.out = rbind(df.out, 
+                     broom.mixed::tidy(m.full) |> filter(term == "Group1") |> 
+                       select(term, estimate, std.error, statistic, df, p.value) |>
+                       mutate(simID = i, Type = "full", betaGroup = beta, singular = isSingular(m.full)))
+      # run the model on the aggregated data
+      df.agg = df.design |> group_by(subID, Group, Condition) |>
+        summarise(y.avg = mean(y), .groups = "drop")
+      m.agg = lmer(y.avg ~ Group * Condition + (1 | subID), data = df.agg)
+      # add the results to the dataframe
+      df.out = rbind(df.out, 
+                     broom.mixed::tidy(m.agg) |> filter(term == "Group1") |> 
+                       select(term, estimate, std.error, statistic, df, p.value) |>
+                       mutate(simID = i, Type = "agg", betaGroup = beta, singular = isSingular(m.agg)))
+    }
+    saveRDS(df.out, file.path("_output", "simLMM-agg.rds"))
+  }
+} else {
+  df.out = readRDS(file.path("_output", "simLMM-agg.rds"))
+}
+```
+
+```{r sing}
+df.out |> count(Type, singular)
+```
+:::
+::: {.fragment}
+```{r power_agg}
+df.out |> filter(!singular) |> group_by(betaGroup, Type) |> 
+  summarise(power = sum(p.value < 0.05)/n(),
+            estimate = mean(estimate), error = mean(std.error), .groups = "drop") |>
+  pivot_wider(names_from = Type, values_from = c(power, estimate, error))
+```
+::: 
+
+## How do I set my variables?
+
+At this point, the tricky thing is to figure out which values are realistic
+
+::: {.incremental}
+- Much harder to determine for a random effect
+- Gold standard: pilot study
+- Almost as good: find some open data
+- Similar task, e.g., how much does reaction time vary between participants and trials?
+:::
+
+# Linear model for ordinal data
+
+## Rating scale
+
+![](_pics/IOS.png){fig-align="center"}
+
+```{r IOS_distribution}
+#| echo: False
+#| fig-align: center
+#| fig-dpi: 450
+#| fig-height: 4
+#| fig-width: 6
+#| out-width: "55%"
+#| auto-stretch: false
+df.ios = data.frame(
+  IOS = rep(1:7, times = 2),
+  Partner = rep(c("AI", "Human"), each = 7),
+  count = c(37, 20, 20,  8,  8, 1, 0,
+            12, 12, 20, 22, 19, 9, 0)
+)
+df.ios |>
+  ggplot(aes(x = IOS, fill = Partner, y = count)) +
+  geom_col(alpha = 0.6, position = "identity") +
+  scale_fill_manual(values = c("#E64433", "#FFC20A")) +
+  theme_bw(base_size = 18) + 
+  theme(legend.position = "inside", legend.position.inside = c(0.8, 0.7))
+```
+
+## Build our design matrix
+
+```{r ord_world}
+# how often was each option overall chosen?
+df.perc = df.ios |> mutate(total = sum(count)) |> group_by(IOS) |> 
+  summarise(percentage = sum(count)/mean(total))
+df.perc |> pivot_wider(names_from = IOS, values_from = percentage, names_prefix = "IOS_")
+
+# create the design matrix
+n = 80
+df.design = data.frame(
+  Partner = rep(c("AI", "Human"), each = n / 2) |> factor(),
+  subID = sprintf("subID-%02d", 1:n))
+
+rbind(head(df.design, n = 2), tail(df.design, n = 2))
+
+# set the contrasts
+contrasts(df.design$Partner) = contr.sum(2)
+contrasts(df.design$Partner)
+```
+
+## Simulate one dataset
+
+Using the scripts provided by Gambarota & Altoé [-@gambarotaOrdinalRegressionModels2024]. 
+
+```{r ord_model}
+#| fig-align: center
+#| fig-dpi: 450
+source("utils.R") # from Gambarota & Altoé
+set.seed(2938)
+# use the function from utils.R to simulate the data
+df.sim = sim_ord_latent(location = ~ Partner, beta = 0.4, prob0 = df.perc |> pull(percentage), 
+                        data = df.design, link = "probit")
+head(df.sim, n = 2)
+df.sim |> count(Partner, y) |>
+  ggplot(aes(x = y, fill = Partner, y = n)) +
+  geom_col(alpha = 0.6, position = "identity") +
+  scale_fill_manual(values = c("#E64433", "#FFC20A")) +
+  theme_bw(base_size = 18) + theme(legend.position = "inside", legend.position.inside = c(0.8, 0.75))
+```
+## Loop it!
+
+```{r ord_loop}
+library(ordinal) # for the cumulative linear model
+# set the seed and initialise the output dataframe
+set.seed(2938)
+df.out = data.frame()
+# loop through betas
+for (b in c(0.2, 0.3, 0.4)) {
+  # loop through the simulations
+  for (i in 1:500){ 
+    # use the function from utils.R to simulate the data
+    df.sim = sim_ord_latent(location = ~ Partner, beta = b,
+                            prob0 = df.perc |> pull(percentage), 
+                            data = df.design, link = "probit")
+    # use the function from ordinal package to run the model
+    m.sim = clm(y ~ Partner, data = df.sim, link = "probit")
+    df.out = rbind(df.out, broom::tidy(m.sim) |>
+                     mutate(sim = i, beta = b))
+  }
+}
+head(df.out)
+```
+
+## Calculate the power
+
+```{r power_ordinal}
+df.out |> filter(term == "Partner1") |>
+  group_by(beta) |>
+  summarise(power = sum(p.value < 0.05) / n(), estimate = mean(estimate))
+```
+
+# Conclusion
+
+## Take-home message
+
+- Power is a property of a statistical test
+- Simulation allows you to build a world where you know the correct answer
+- This world can help you properly plan your study, if you use...
+  - same statistical test
+  - realistic assumptions and values (this might be the hardest part!)
+- **Can I run this study and gain new knowledge?**
+- Additionally, simulations can help you...
+  - test your assumptions 
+  - choose the best model
+
+## References
+
+::: {#refs}
+:::
