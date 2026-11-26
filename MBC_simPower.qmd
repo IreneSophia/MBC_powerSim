@@ -31,15 +31,17 @@ references:
 ## Two possible worlds: true or null effect
 
 ::: {.incremental}
+- **Which world is the real world**?
 - If the effect **really** exists, then...
   - true positive
   - false negative
 - If the effect **does not** exist, then...
   - false positive
   - true negative
-- Null hypothesis significance testing / frequentist stats focus on a null effect world
+- Null hypothesis significance testing / frequentist stats
+- Focus on a null effect world
   - if p-value smaller than alpha, conclude effect (false positive rate < alpha)
-  - if not, then we stick with our null world (Honorary mention for equivalence tests)
+  - if not, then we stick with our null world (Honorary mention: equivalence tests)
 :::
 
 ## The problem
@@ -56,34 +58,36 @@ references:
 
 ## Power and sensitivity
 
-**Power is a property of a specific statistical test**
+**Power is a property of a statistical test for a specific situation**
 
 How likely am I to detect a true effect with **this** statistical model?
 
-- Power analysis: how much data do I need to collect to achieve 90% power?
-- Sensitivity analysis: what's the smallest effect I can detect with 90% power?
+- Power analysis 
+  - how much data do I need to collect to achieve 90% power?
+- Sensitivity analysis
+  - what's the smallest effect I can detect with 90% power?
+- Multiverse
+  - varying number of participants, effect sizes, variance...
 
-Multiverse: varying number of participants, effect sizes, variance...
-
-What can I detect in this simulated world (with the resources I have)?
+What can I find out in this simulated world (with the resources I have)?
 
 ## Steps
 
 ::: {.incremental}
-True effect world
+**True effect world**
 
-1.  Simulate a dataset with a true effect of size *x* and *n* subjects
-2.  Run the exact model - significant? (Honorary mention: also works with Bayesian)
+1.  Simulate a dataset with a true effect of size *x* and *n* participants
+2.  Run the exact model - significant? (Honorary mention: Bayesian)
 3.  Do this a few hundred times
 4.  Power = significant / total
 5.  Vary *n* and/or *x*
 
-Null effect world
+**Null effect world**
 
-1.  Simulate a dataset with a **null** effect and *n* subjects
+1.  Simulate a dataset with a **null** effect and *n* participants
 2.  Run the exact model - significant? (Or even equivalent!)
 3.  Do this a few hundred times
-4.  significant / total should be smaller than alpha
+4.  False positive rate = significant / total (should be < $\alpha$)
 
 :::
 
@@ -95,7 +99,7 @@ Focus on linear (mixed) models - allow you to do anything you want!
 2. Linear mixed model using the `simr` package
 3. Linear model for ordinal outcome based on Gambarota & Altoé [-@gambarotaOrdinalRegressionModels2024]
 
-All scripts and outputs are shared on [GitHub](https://github.com/IreneSophia/MBC_powerSim).
+All scripts and outputs are shared on [github.com/IreneSophia/MBC_powerSim](https://github.com/IreneSophia/MBC_powerSim).
 
 # Linear model
 
@@ -123,8 +127,8 @@ df.design = data.frame(
   Sport = rep(c("Basketball", "Rugby"), each = n / 2) |> factor(),
   subID = sprintf("subID-%02d", 1:n))
 
-head(df.design, n = 2)
-tail(df.design, n = 2)
+# look at first and last two rows
+rbind(head(df.design, n = 2), tail(df.design, n = 2))
 
 # set the contrasts
 contrasts(df.design$Sport) = contr.sum(2)
@@ -168,6 +172,8 @@ summary(df.sim)
 Always check your data and assess whether it fits what you know about the world - which is often more than we think!
 
 ## Build our world and create one dataset, pt. 2
+
+To make it easier, I'm going to assume that all of our players are adult men. 
 
 ```{r new_world}
 
@@ -225,10 +231,10 @@ simSportLM = function(nGroup, beta_0, beta_1, sigma) {
 ## Quick sanity check
 
 ```{r sanity_check}
-set.seed(2648)
 # initial model
 broom::tidy(m1)
 # model with function
+set.seed(2648)
 nGroup = n/2
 m2 = simSportLM(nGroup, beta_0, beta_1, sigma)
 broom::tidy(m2)
@@ -275,7 +281,7 @@ df.out |>
 df.out |>
   filter(term == "Sport1") |>
   summarise(
-    power = sum((p.value < 0.10) & estimate > 0) / n()
+    power = sum((p.value/2 < 0.05) & estimate > 0) / n()
   )
 ```
 :::
@@ -302,7 +308,7 @@ df.out |>
   filter(term == "Sport1") |>
   summarise(
     false_positives = sum(p.value < 0.05) / n(),
-    false_positives_direct = sum((p.value < 0.10) & estimate > 0) / n()
+    false_positives_direct = sum((p.value/2 < 0.05) & estimate > 0) / n()
   )
 ```
 
@@ -408,7 +414,7 @@ df.out |> filter(term == "Sport1") |> group_by(nos, beta, sigma) |>
 ## Build our design matrix
 
 - 2x2 mixed design
-- One measurement per Condition
+- One measurement per Condition: `y ~ Group * Condition + (1 | subID)`
 
 ```{r lmm_design}
 # setup
@@ -438,12 +444,12 @@ model = makeLmer(y ~ Group * Condition + (1 | subID),
                  sigma   = 0.5, # residual variance
                  data    = df.design)
 
-# use internal function to compute power for the specified number of subjects
+# use simr function to compute power
 powerSim(model, nsim = 100, test = fixed("Group", "anova"), 
          seed = 7092, progress = F)
 # compute power for different numbers of subject
 powerCurve(model, test = fixed("Group", "anova"), along = "subID", nsim = 100,
-           breaks = seq(30, 50, 10), seed = 9782, progress = F)
+           breaks = c(30, 40, 50), seed = 9782, progress = F)
 ```
 
 ## Adding trials into the mix
@@ -575,13 +581,18 @@ df.out |> filter(!singular) |> group_by(betaGroup, Type) |>
 
 ## How do I set my variables?
 
-At this point, the tricky thing is to figure out which values are realistic
+**Running the power analysis is easy, building the world is not.**
 
 ::: {.incremental}
-- Much harder to determine for a random effect
-- Gold standard: pilot study
-- Almost as good: find some open data
-- Similar task, e.g., how much does reaction time vary between participants and trials?
+- Values for betas might be the easiest
+  - meta-analysis
+  - prior studies
+  - choose the meaningful minimum you would like to be able to detect
+  - pilot studies may be biased
+- Can be very hard to determine values for random effects and residual variance
+  - pilot study 
+  - almost as good: find some open data
+  - similar task, e.g., how much does reaction time vary between participants and trials?
 :::
 
 # Linear model for ordinal data
@@ -688,11 +699,11 @@ df.out |> filter(term == "Partner1") |>
 
 ## Take-home message
 
-- Power is a property of a statistical test
 - Simulation allows you to build a world where you know the correct answer
 - This world can help you properly plan your study, if you use...
   - same statistical test
   - realistic assumptions and values (this might be the hardest part!)
+- In which world can I detect **this** effect with >90% power?
 - **Can I run this study and gain new knowledge?**
 - Additionally, simulations can help you...
   - test your assumptions 
