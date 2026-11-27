@@ -39,8 +39,7 @@ references:
   - false positive
   - true negative
 - Null hypothesis significance testing / frequentist stats
-- Focus on a null effect world
-  - if p-value smaller than alpha, conclude effect (false positive rate < alpha)
+  - if null world and p-value smaller than alpha, conclude effect (false positive rate < alpha)
   - if not, then we stick with our null world (Honorary mention: equivalence tests)
 :::
 
