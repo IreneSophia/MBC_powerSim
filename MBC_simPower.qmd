@@ -3,7 +3,6 @@ title: "Simulation-based power and sensitivity"
 author: "Irene Sophia Plank"
 format: 
   revealjs:
-    fragments: true
     echo: true
     fontsize: 28px
     slide-number: true
@@ -30,7 +29,6 @@ references:
 
 ## Two possible worlds: true or null effect
 
-::: {.incremental}
 - **Which world is the real world**?
 - If the effect **really** exists, then...
   - true positive
@@ -39,21 +37,17 @@ references:
   - false positive
   - true negative
 - Null hypothesis significance testing / frequentist stats
-  - if null world and p-value smaller than alpha, conclude effect (false positive rate < alpha)
+  - if null world and p-value smaller than $\alpha$, conclude effect (false positive rate $< \alpha$)
   - if not, then we stick with our null world (Honorary mention: equivalence tests)
-:::
 
 ## The problem
 
-::: {.incremental}
 - In real life, we don't know whether an effect exists
-- While we set the false positive rate, how can we know the true positive rate?
 - Simulations allow us to build our own worlds
 - We can build a world with an effect
   - Power = true positive / (true positive + false negative)
 - We can build a world without an effect
   - Check whether our false positive rate is smaller than alpha
-:::
 
 ## Power and sensitivity
 
@@ -62,17 +56,15 @@ references:
 How likely am I to detect a true effect with **this** statistical model?
 
 - Power analysis 
-  - how much data do I need to collect to achieve 90% power?
+  - how much data do I need to achieve 90% power?
 - Sensitivity analysis
   - what's the smallest effect I can detect with 90% power?
 - Multiverse
   - varying number of participants, effect sizes, variance...
-
-What can I find out in this simulated world (with the resources I have)?
+- What can I find out in this simulated world (with the resources I have)?
 
 ## Steps
 
-::: {.incremental}
 **True effect world**
 
 1.  Simulate a dataset with a true effect of size *x* and *n* participants
@@ -87,8 +79,6 @@ What can I find out in this simulated world (with the resources I have)?
 2.  Run the exact model - significant? (Or even equivalent!)
 3.  Do this a few hundred times
 4.  False positive rate = significant / total (should be < $\alpha$)
-
-:::
 
 ## Roadmap for today
 
@@ -263,7 +253,7 @@ head(df.out)
 ```
 
 ## Calculate power
-::: {.fragment}
+
 ```{r power1}
 # calculate the power for an undirected test
 df.out |>
@@ -272,9 +262,7 @@ df.out |>
     power = sum(p.value < 0.05) / n()
   )
 ```
-:::
 
-::: {.fragment}
 ```{r power2}
 #... and for the directed test
 df.out |>
@@ -283,7 +271,6 @@ df.out |>
     power = sum((p.value/2 < 0.05) & estimate > 0) / n()
   )
 ```
-:::
 
 ## Quick check in the null world
 
@@ -446,6 +433,7 @@ model = makeLmer(y ~ Group * Condition + (1 | subID),
 # use simr function to compute power
 powerSim(model, nsim = 100, test = fixed("Group", "anova"), 
          seed = 7092, progress = F)
+
 # compute power for different numbers of subject
 powerCurve(model, test = fixed("Group", "anova"), along = "subID", nsim = 100,
            breaks = c(30, 40, 50), seed = 9782, progress = F)
@@ -523,7 +511,6 @@ lmm.power
 - Calculate mean value of all 40 trials for each Condition
 - Run the simpler model for this data, with only a random intercept for participants
 
-::: {.fragment}
 ```{r full_agg}
 #| echo: False
 
@@ -563,26 +550,19 @@ if (recompute) {
 } else {
   df.out = readRDS(file.path("_output", "simLMM-agg.rds"))
 }
-```
 
-```{r sing}
 df.out |> count(Type, singular)
-```
-:::
-::: {.fragment}
-```{r power_agg}
+
 df.out |> filter(!singular) |> group_by(betaGroup, Type) |> 
   summarise(power = sum(p.value < 0.05)/n(),
             estimate = mean(estimate), error = mean(std.error), .groups = "drop") |>
   pivot_wider(names_from = Type, values_from = c(power, estimate, error))
 ```
-::: 
 
 ## How do I set my variables?
 
 **Running the power analysis is easy, building the world is not.**
 
-::: {.incremental}
 - Values for betas might be the easiest
   - meta-analysis
   - prior studies
@@ -592,7 +572,6 @@ df.out |> filter(!singular) |> group_by(betaGroup, Type) |>
   - pilot study 
   - almost as good: find some open data
   - similar task, e.g., how much does reaction time vary between participants and trials?
-:::
 
 # Linear model for ordinal data
 
@@ -707,6 +686,7 @@ df.out |> filter(term == "Partner1") |>
 - Additionally, simulations can help you...
   - test your assumptions 
   - choose the best model
+- For questions, feel free to reach out to me: [irene.plank@flinders.edu.au](mailto:irene.plank@flinders.edu.au)
 
 ## References
 

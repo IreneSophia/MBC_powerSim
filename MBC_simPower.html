@@ -237,37 +237,36 @@ Irene Sophia Plank
 <section id="two-possible-worlds-true-or-null-effect" class="slide level2">
 <h2>Two possible worlds: true or null effect</h2>
 <ul>
-<li class="fragment"><strong>Which world is the real world</strong>?</li>
-<li class="fragment">If the effect <strong>really</strong> exists, then…
+<li><strong>Which world is the real world</strong>?</li>
+<li>If the effect <strong>really</strong> exists, then…
 <ul>
-<li class="fragment">true positive</li>
-<li class="fragment">false negative</li>
+<li>true positive</li>
+<li>false negative</li>
 </ul></li>
-<li class="fragment">If the effect <strong>does not</strong> exist, then…
+<li>If the effect <strong>does not</strong> exist, then…
 <ul>
-<li class="fragment">false positive</li>
-<li class="fragment">true negative</li>
+<li>false positive</li>
+<li>true negative</li>
 </ul></li>
-<li class="fragment">Null hypothesis significance testing / frequentist stats
+<li>Null hypothesis significance testing / frequentist stats
 <ul>
-<li class="fragment">if null world and p-value smaller than alpha, conclude effect (false positive rate &lt; alpha)</li>
-<li class="fragment">if not, then we stick with our null world (Honorary mention: equivalence tests)</li>
+<li>if null world and p-value smaller than <span class="math inline">\(\alpha\)</span>, conclude effect (false positive rate <span class="math inline">\(&lt; \alpha\)</span>)</li>
+<li>if not, then we stick with our null world (Honorary mention: equivalence tests)</li>
 </ul></li>
 </ul>
 </section>
 <section id="the-problem" class="slide level2">
 <h2>The problem</h2>
 <ul>
-<li class="fragment">In real life, we don’t know whether an effect exists</li>
-<li class="fragment">While we set the false positive rate, how can we know the true positive rate?</li>
-<li class="fragment">Simulations allow us to build our own worlds</li>
-<li class="fragment">We can build a world with an effect
+<li>In real life, we don’t know whether an effect exists</li>
+<li>Simulations allow us to build our own worlds</li>
+<li>We can build a world with an effect
 <ul>
-<li class="fragment">Power = true positive / (true positive + false negative)</li>
+<li>Power = true positive / (true positive + false negative)</li>
 </ul></li>
-<li class="fragment">We can build a world without an effect
+<li>We can build a world without an effect
 <ul>
-<li class="fragment">Check whether our false positive rate is smaller than alpha</li>
+<li>Check whether our false positive rate is smaller than alpha</li>
 </ul></li>
 </ul>
 </section>
@@ -278,7 +277,7 @@ Irene Sophia Plank
 <ul>
 <li>Power analysis
 <ul>
-<li>how much data do I need to collect to achieve 90% power?</li>
+<li>how much data do I need to achieve 90% power?</li>
 </ul></li>
 <li>Sensitivity analysis
 <ul>
@@ -288,25 +287,25 @@ Irene Sophia Plank
 <ul>
 <li>varying number of participants, effect sizes, variance…</li>
 </ul></li>
+<li>What can I find out in this simulated world (with the resources I have)?</li>
 </ul>
-<p>What can I find out in this simulated world (with the resources I have)?</p>
 </section>
 <section id="steps" class="slide level2">
 <h2>Steps</h2>
 <p><strong>True effect world</strong></p>
 <ol type="1">
-<li class="fragment">Simulate a dataset with a true effect of size <em>x</em> and <em>n</em> participants</li>
-<li class="fragment">Run the exact model - significant? (Honorary mention: Bayesian)</li>
-<li class="fragment">Do this a few hundred times</li>
-<li class="fragment">Power = significant / total</li>
-<li class="fragment">Vary <em>n</em> and/or <em>x</em></li>
+<li>Simulate a dataset with a true effect of size <em>x</em> and <em>n</em> participants</li>
+<li>Run the exact model - significant? (Honorary mention: Bayesian)</li>
+<li>Do this a few hundred times</li>
+<li>Power = significant / total</li>
+<li>Vary <em>n</em> and/or <em>x</em></li>
 </ol>
 <p><strong>Null effect world</strong></p>
 <ol type="1">
-<li class="fragment">Simulate a dataset with a <strong>null</strong> effect and <em>n</em> participants</li>
-<li class="fragment">Run the exact model - significant? (Or even equivalent!)</li>
-<li class="fragment">Do this a few hundred times</li>
-<li class="fragment">False positive rate = significant / total (should be &lt; <span class="math inline">\(\alpha\)</span>)</li>
+<li>Simulate a dataset with a <strong>null</strong> effect and <em>n</em> participants</li>
+<li>Run the exact model - significant? (Or even equivalent!)</li>
+<li>Do this a few hundred times</li>
+<li>False positive rate = significant / total (should be &lt; <span class="math inline">\(\alpha\)</span>)</li>
 </ol>
 </section>
 <section id="roadmap-for-today" class="slide level2">
@@ -561,7 +560,6 @@ F-statistic: 15.48 on 1 and 38 DF,  p-value: 0.0003424</code></pre>
 </section>
 <section id="calculate-power" class="slide level2">
 <h2>Calculate power</h2>
-<div class="fragment">
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="" aria-label="1"></a><span class="co"># calculate the power for an undirected test</span></span>
 <span id="cb20-2"><a href="" aria-label="2"></a>df.out <span class="sc">|&gt;</span></span>
@@ -576,8 +574,6 @@ F-statistic: 15.48 on 1 and 38 DF,  p-value: 0.0003424</code></pre>
 1  0.88</code></pre>
 </div>
 </div>
-</div>
-<div class="fragment">
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="" aria-label="1"></a><span class="co">#... and for the directed test</span></span>
 <span id="cb22-2"><a href="" aria-label="2"></a>df.out <span class="sc">|&gt;</span></span>
@@ -590,7 +586,6 @@ F-statistic: 15.48 on 1 and 38 DF,  p-value: 0.0003424</code></pre>
   power
   &lt;dbl&gt;
 1  0.93</code></pre>
-</div>
 </div>
 </div>
 </section>
@@ -861,9 +856,7 @@ Time elapsed: 0 h 10 m 46 s</code></pre>
 <li>Calculate mean value of all 40 trials for each Condition</li>
 <li>Run the simpler model for this data, with only a random intercept for participants</li>
 </ul>
-<div class="fragment">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="" aria-label="1"></a>df.out <span class="sc">|&gt;</span> <span class="fu">count</span>(Type, singular)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 3
   Type  singular     n
@@ -872,14 +865,6 @@ Time elapsed: 0 h 10 m 46 s</code></pre>
 2 agg   TRUE        78
 3 full  FALSE     1500</code></pre>
 </div>
-</div>
-</div>
-<div class="fragment">
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="" aria-label="1"></a>df.out <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span>singular) <span class="sc">|&gt;</span> <span class="fu">group_by</span>(betaGroup, Type) <span class="sc">|&gt;</span> </span>
-<span id="cb47-2"><a href="" aria-label="2"></a>  <span class="fu">summarise</span>(<span class="at">power =</span> <span class="fu">sum</span>(p.value <span class="sc">&lt;</span> <span class="fl">0.05</span>)<span class="sc">/</span><span class="fu">n</span>(),</span>
-<span id="cb47-3"><a href="" aria-label="3"></a>            <span class="at">estimate =</span> <span class="fu">mean</span>(estimate), <span class="at">error =</span> <span class="fu">mean</span>(std.error), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb47-4"><a href="" aria-label="4"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> Type, <span class="at">values_from =</span> <span class="fu">c</span>(power, estimate, error))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 7
   betaGroup power_agg power_full estimate_agg estimate_full error_agg error_full
@@ -889,24 +874,23 @@ Time elapsed: 0 h 10 m 46 s</code></pre>
 3       0.4    0.973       0.96       0.406         0.405       0.100      0.112</code></pre>
 </div>
 </div>
-</div>
 </section>
 <section id="how-do-i-set-my-variables" class="slide level2">
 <h2>How do I set my variables?</h2>
 <p><strong>Running the power analysis is easy, building the world is not.</strong></p>
 <ul>
-<li class="fragment">Values for betas might be the easiest
+<li>Values for betas might be the easiest
 <ul>
-<li class="fragment">meta-analysis</li>
-<li class="fragment">prior studies</li>
-<li class="fragment">choose the meaningful minimum you would like to be able to detect</li>
-<li class="fragment">pilot studies may be biased</li>
+<li>meta-analysis</li>
+<li>prior studies</li>
+<li>choose the meaningful minimum you would like to be able to detect</li>
+<li>pilot studies may be biased</li>
 </ul></li>
-<li class="fragment">Can be very hard to determine values for random effects and residual variance
+<li>Can be very hard to determine values for random effects and residual variance
 <ul>
-<li class="fragment">pilot study</li>
-<li class="fragment">almost as good: find some open data</li>
-<li class="fragment">similar task, e.g., how much does reaction time vary between participants and trials?</li>
+<li>pilot study</li>
+<li>almost as good: find some open data</li>
+<li>similar task, e.g., how much does reaction time vary between participants and trials?</li>
 </ul></li>
 </ul>
 </section></section>
@@ -935,23 +919,23 @@ Time elapsed: 0 h 10 m 46 s</code></pre>
 <section id="build-our-design-matrix-2" class="slide level2">
 <h2>Build our design matrix</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="" aria-label="1"></a><span class="co"># how often was each option overall chosen?</span></span>
-<span id="cb49-2"><a href="" aria-label="2"></a>df.perc <span class="ot">=</span> df.ios <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">total =</span> <span class="fu">sum</span>(count)) <span class="sc">|&gt;</span> <span class="fu">group_by</span>(IOS) <span class="sc">|&gt;</span> </span>
-<span id="cb49-3"><a href="" aria-label="3"></a>  <span class="fu">summarise</span>(<span class="at">percentage =</span> <span class="fu">sum</span>(count)<span class="sc">/</span><span class="fu">mean</span>(total))</span>
-<span id="cb49-4"><a href="" aria-label="4"></a>df.perc <span class="sc">|&gt;</span> <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> IOS, <span class="at">values_from =</span> percentage, <span class="at">names_prefix =</span> <span class="st">"IOS_"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="" aria-label="1"></a><span class="co"># how often was each option overall chosen?</span></span>
+<span id="cb47-2"><a href="" aria-label="2"></a>df.perc <span class="ot">=</span> df.ios <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">total =</span> <span class="fu">sum</span>(count)) <span class="sc">|&gt;</span> <span class="fu">group_by</span>(IOS) <span class="sc">|&gt;</span> </span>
+<span id="cb47-3"><a href="" aria-label="3"></a>  <span class="fu">summarise</span>(<span class="at">percentage =</span> <span class="fu">sum</span>(count)<span class="sc">/</span><span class="fu">mean</span>(total))</span>
+<span id="cb47-4"><a href="" aria-label="4"></a>df.perc <span class="sc">|&gt;</span> <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> IOS, <span class="at">values_from =</span> percentage, <span class="at">names_prefix =</span> <span class="st">"IOS_"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 1 × 7
   IOS_1 IOS_2 IOS_3 IOS_4 IOS_5  IOS_6 IOS_7
   &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt;
 1 0.261 0.170 0.213 0.160 0.144 0.0532     0</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="" aria-label="1"></a><span class="co"># create the design matrix</span></span>
-<span id="cb51-2"><a href="" aria-label="2"></a>n <span class="ot">=</span> <span class="dv">80</span></span>
-<span id="cb51-3"><a href="" aria-label="3"></a>df.design <span class="ot">=</span> <span class="fu">data.frame</span>(</span>
-<span id="cb51-4"><a href="" aria-label="4"></a>  <span class="at">Partner =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"AI"</span>, <span class="st">"Human"</span>), <span class="at">each =</span> n <span class="sc">/</span> <span class="dv">2</span>) <span class="sc">|&gt;</span> <span class="fu">factor</span>(),</span>
-<span id="cb51-5"><a href="" aria-label="5"></a>  <span class="at">subID =</span> <span class="fu">sprintf</span>(<span class="st">"subID-%02d"</span>, <span class="dv">1</span><span class="sc">:</span>n))</span>
-<span id="cb51-6"><a href="" aria-label="6"></a></span>
-<span id="cb51-7"><a href="" aria-label="7"></a><span class="fu">rbind</span>(<span class="fu">head</span>(df.design, <span class="at">n =</span> <span class="dv">2</span>), <span class="fu">tail</span>(df.design, <span class="at">n =</span> <span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="" aria-label="1"></a><span class="co"># create the design matrix</span></span>
+<span id="cb49-2"><a href="" aria-label="2"></a>n <span class="ot">=</span> <span class="dv">80</span></span>
+<span id="cb49-3"><a href="" aria-label="3"></a>df.design <span class="ot">=</span> <span class="fu">data.frame</span>(</span>
+<span id="cb49-4"><a href="" aria-label="4"></a>  <span class="at">Partner =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"AI"</span>, <span class="st">"Human"</span>), <span class="at">each =</span> n <span class="sc">/</span> <span class="dv">2</span>) <span class="sc">|&gt;</span> <span class="fu">factor</span>(),</span>
+<span id="cb49-5"><a href="" aria-label="5"></a>  <span class="at">subID =</span> <span class="fu">sprintf</span>(<span class="st">"subID-%02d"</span>, <span class="dv">1</span><span class="sc">:</span>n))</span>
+<span id="cb49-6"><a href="" aria-label="6"></a></span>
+<span id="cb49-7"><a href="" aria-label="7"></a><span class="fu">rbind</span>(<span class="fu">head</span>(df.design, <span class="at">n =</span> <span class="dv">2</span>), <span class="fu">tail</span>(df.design, <span class="at">n =</span> <span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   Partner    subID
 1       AI subID-01
@@ -959,9 +943,9 @@ Time elapsed: 0 h 10 m 46 s</code></pre>
 79   Human subID-79
 80   Human subID-80</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="" aria-label="1"></a><span class="co"># set the contrasts</span></span>
-<span id="cb53-2"><a href="" aria-label="2"></a><span class="fu">contrasts</span>(df.design<span class="sc">$</span>Partner) <span class="ot">=</span> <span class="fu">contr.sum</span>(<span class="dv">2</span>)</span>
-<span id="cb53-3"><a href="" aria-label="3"></a><span class="fu">contrasts</span>(df.design<span class="sc">$</span>Partner)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="" aria-label="1"></a><span class="co"># set the contrasts</span></span>
+<span id="cb51-2"><a href="" aria-label="2"></a><span class="fu">contrasts</span>(df.design<span class="sc">$</span>Partner) <span class="ot">=</span> <span class="fu">contr.sum</span>(<span class="dv">2</span>)</span>
+<span id="cb51-3"><a href="" aria-label="3"></a><span class="fu">contrasts</span>(df.design<span class="sc">$</span>Partner)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>      [,1]
 AI       1
@@ -973,47 +957,47 @@ Human   -1</code></pre>
 <h2>Simulate one dataset</h2>
 <p>Using the scripts provided by Gambarota &amp; Altoé <span class="citation" data-cites="gambarotaOrdinalRegressionModels2024">(<a href="#/references" role="doc-biblioref" onclick="">2024</a>)</span>.</p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="" aria-label="1"></a><span class="fu">source</span>(<span class="st">"utils.R"</span>) <span class="co"># from Gambarota &amp; Altoé</span></span>
-<span id="cb55-2"><a href="" aria-label="2"></a><span class="fu">set.seed</span>(<span class="dv">2938</span>)</span>
-<span id="cb55-3"><a href="" aria-label="3"></a><span class="co"># use the function from utils.R to simulate the data</span></span>
-<span id="cb55-4"><a href="" aria-label="4"></a>df.sim <span class="ot">=</span> <span class="fu">sim_ord_latent</span>(<span class="at">location =</span> <span class="sc">~</span> Partner, <span class="at">beta =</span> <span class="fl">0.4</span>, <span class="at">prob0 =</span> df.perc <span class="sc">|&gt;</span> <span class="fu">pull</span>(percentage), </span>
-<span id="cb55-5"><a href="" aria-label="5"></a>                        <span class="at">data =</span> df.design, <span class="at">link =</span> <span class="st">"probit"</span>)</span>
-<span id="cb55-6"><a href="" aria-label="6"></a><span class="fu">head</span>(df.sim, <span class="at">n =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="" aria-label="1"></a><span class="fu">source</span>(<span class="st">"utils.R"</span>) <span class="co"># from Gambarota &amp; Altoé</span></span>
+<span id="cb53-2"><a href="" aria-label="2"></a><span class="fu">set.seed</span>(<span class="dv">2938</span>)</span>
+<span id="cb53-3"><a href="" aria-label="3"></a><span class="co"># use the function from utils.R to simulate the data</span></span>
+<span id="cb53-4"><a href="" aria-label="4"></a>df.sim <span class="ot">=</span> <span class="fu">sim_ord_latent</span>(<span class="at">location =</span> <span class="sc">~</span> Partner, <span class="at">beta =</span> <span class="fl">0.4</span>, <span class="at">prob0 =</span> df.perc <span class="sc">|&gt;</span> <span class="fu">pull</span>(percentage), </span>
+<span id="cb53-5"><a href="" aria-label="5"></a>                        <span class="at">data =</span> df.design, <span class="at">link =</span> <span class="st">"probit"</span>)</span>
+<span id="cb53-6"><a href="" aria-label="6"></a><span class="fu">head</span>(df.sim, <span class="at">n =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  Partner    subID y         ys
 1      AI subID-01 3 -0.1675673
 2      AI subID-02 4  0.6535958</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="" aria-label="1"></a>df.sim <span class="sc">|&gt;</span> <span class="fu">count</span>(Partner, y) <span class="sc">|&gt;</span></span>
-<span id="cb57-2"><a href="" aria-label="2"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> y, <span class="at">fill =</span> Partner, <span class="at">y =</span> n)) <span class="sc">+</span></span>
-<span id="cb57-3"><a href="" aria-label="3"></a>  <span class="fu">geom_col</span>(<span class="at">alpha =</span> <span class="fl">0.6</span>, <span class="at">position =</span> <span class="st">"identity"</span>) <span class="sc">+</span></span>
-<span id="cb57-4"><a href="" aria-label="4"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"#E64433"</span>, <span class="st">"#FFC20A"</span>)) <span class="sc">+</span></span>
-<span id="cb57-5"><a href="" aria-label="5"></a>  <span class="fu">theme_bw</span>(<span class="at">base_size =</span> <span class="dv">18</span>) <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"inside"</span>, <span class="at">legend.position.inside =</span> <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="fl">0.75</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="" aria-label="1"></a>df.sim <span class="sc">|&gt;</span> <span class="fu">count</span>(Partner, y) <span class="sc">|&gt;</span></span>
+<span id="cb55-2"><a href="" aria-label="2"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> y, <span class="at">fill =</span> Partner, <span class="at">y =</span> n)) <span class="sc">+</span></span>
+<span id="cb55-3"><a href="" aria-label="3"></a>  <span class="fu">geom_col</span>(<span class="at">alpha =</span> <span class="fl">0.6</span>, <span class="at">position =</span> <span class="st">"identity"</span>) <span class="sc">+</span></span>
+<span id="cb55-4"><a href="" aria-label="4"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"#E64433"</span>, <span class="st">"#FFC20A"</span>)) <span class="sc">+</span></span>
+<span id="cb55-5"><a href="" aria-label="5"></a>  <span class="fu">theme_bw</span>(<span class="at">base_size =</span> <span class="dv">18</span>) <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"inside"</span>, <span class="at">legend.position.inside =</span> <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="fl">0.75</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 </div>
 <img data-src="MBC_simPower_files/figure-revealjs/ord_model-1.png" class="quarto-figure quarto-figure-center r-stretch" width="4500"></section>
 <section id="loop-it-1" class="slide level2">
 <h2>Loop it!</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="" aria-label="1"></a><span class="fu">library</span>(ordinal) <span class="co"># for the cumulative linear model</span></span>
-<span id="cb58-2"><a href="" aria-label="2"></a><span class="co"># set the seed and initialise the output dataframe</span></span>
-<span id="cb58-3"><a href="" aria-label="3"></a><span class="fu">set.seed</span>(<span class="dv">2938</span>)</span>
-<span id="cb58-4"><a href="" aria-label="4"></a>df.out <span class="ot">=</span> <span class="fu">data.frame</span>()</span>
-<span id="cb58-5"><a href="" aria-label="5"></a><span class="co"># loop through betas</span></span>
-<span id="cb58-6"><a href="" aria-label="6"></a><span class="cf">for</span> (b <span class="cf">in</span> <span class="fu">c</span>(<span class="fl">0.2</span>, <span class="fl">0.3</span>, <span class="fl">0.4</span>)) {</span>
-<span id="cb58-7"><a href="" aria-label="7"></a>  <span class="co"># loop through the simulations</span></span>
-<span id="cb58-8"><a href="" aria-label="8"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">500</span>){ </span>
-<span id="cb58-9"><a href="" aria-label="9"></a>    <span class="co"># use the function from utils.R to simulate the data</span></span>
-<span id="cb58-10"><a href="" aria-label="10"></a>    df.sim <span class="ot">=</span> <span class="fu">sim_ord_latent</span>(<span class="at">location =</span> <span class="sc">~</span> Partner, <span class="at">beta =</span> b,</span>
-<span id="cb58-11"><a href="" aria-label="11"></a>                            <span class="at">prob0 =</span> df.perc <span class="sc">|&gt;</span> <span class="fu">pull</span>(percentage), </span>
-<span id="cb58-12"><a href="" aria-label="12"></a>                            <span class="at">data =</span> df.design, <span class="at">link =</span> <span class="st">"probit"</span>)</span>
-<span id="cb58-13"><a href="" aria-label="13"></a>    <span class="co"># use the function from ordinal package to run the model</span></span>
-<span id="cb58-14"><a href="" aria-label="14"></a>    m.sim <span class="ot">=</span> <span class="fu">clm</span>(y <span class="sc">~</span> Partner, <span class="at">data =</span> df.sim, <span class="at">link =</span> <span class="st">"probit"</span>)</span>
-<span id="cb58-15"><a href="" aria-label="15"></a>    df.out <span class="ot">=</span> <span class="fu">rbind</span>(df.out, broom<span class="sc">::</span><span class="fu">tidy</span>(m.sim) <span class="sc">|&gt;</span></span>
-<span id="cb58-16"><a href="" aria-label="16"></a>                     <span class="fu">mutate</span>(<span class="at">sim =</span> i, <span class="at">beta =</span> b))</span>
-<span id="cb58-17"><a href="" aria-label="17"></a>  }</span>
-<span id="cb58-18"><a href="" aria-label="18"></a>}</span>
-<span id="cb58-19"><a href="" aria-label="19"></a><span class="fu">head</span>(df.out)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="" aria-label="1"></a><span class="fu">library</span>(ordinal) <span class="co"># for the cumulative linear model</span></span>
+<span id="cb56-2"><a href="" aria-label="2"></a><span class="co"># set the seed and initialise the output dataframe</span></span>
+<span id="cb56-3"><a href="" aria-label="3"></a><span class="fu">set.seed</span>(<span class="dv">2938</span>)</span>
+<span id="cb56-4"><a href="" aria-label="4"></a>df.out <span class="ot">=</span> <span class="fu">data.frame</span>()</span>
+<span id="cb56-5"><a href="" aria-label="5"></a><span class="co"># loop through betas</span></span>
+<span id="cb56-6"><a href="" aria-label="6"></a><span class="cf">for</span> (b <span class="cf">in</span> <span class="fu">c</span>(<span class="fl">0.2</span>, <span class="fl">0.3</span>, <span class="fl">0.4</span>)) {</span>
+<span id="cb56-7"><a href="" aria-label="7"></a>  <span class="co"># loop through the simulations</span></span>
+<span id="cb56-8"><a href="" aria-label="8"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">500</span>){ </span>
+<span id="cb56-9"><a href="" aria-label="9"></a>    <span class="co"># use the function from utils.R to simulate the data</span></span>
+<span id="cb56-10"><a href="" aria-label="10"></a>    df.sim <span class="ot">=</span> <span class="fu">sim_ord_latent</span>(<span class="at">location =</span> <span class="sc">~</span> Partner, <span class="at">beta =</span> b,</span>
+<span id="cb56-11"><a href="" aria-label="11"></a>                            <span class="at">prob0 =</span> df.perc <span class="sc">|&gt;</span> <span class="fu">pull</span>(percentage), </span>
+<span id="cb56-12"><a href="" aria-label="12"></a>                            <span class="at">data =</span> df.design, <span class="at">link =</span> <span class="st">"probit"</span>)</span>
+<span id="cb56-13"><a href="" aria-label="13"></a>    <span class="co"># use the function from ordinal package to run the model</span></span>
+<span id="cb56-14"><a href="" aria-label="14"></a>    m.sim <span class="ot">=</span> <span class="fu">clm</span>(y <span class="sc">~</span> Partner, <span class="at">data =</span> df.sim, <span class="at">link =</span> <span class="st">"probit"</span>)</span>
+<span id="cb56-15"><a href="" aria-label="15"></a>    df.out <span class="ot">=</span> <span class="fu">rbind</span>(df.out, broom<span class="sc">::</span><span class="fu">tidy</span>(m.sim) <span class="sc">|&gt;</span></span>
+<span id="cb56-16"><a href="" aria-label="16"></a>                     <span class="fu">mutate</span>(<span class="at">sim =</span> i, <span class="at">beta =</span> b))</span>
+<span id="cb56-17"><a href="" aria-label="17"></a>  }</span>
+<span id="cb56-18"><a href="" aria-label="18"></a>}</span>
+<span id="cb56-19"><a href="" aria-label="19"></a><span class="fu">head</span>(df.out)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 6 × 8
   term     estimate std.error statistic  p.value coef.type   sim  beta
@@ -1030,9 +1014,9 @@ Human   -1</code></pre>
 <section id="calculate-the-power" class="slide level2">
 <h2>Calculate the power</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="" aria-label="1"></a>df.out <span class="sc">|&gt;</span> <span class="fu">filter</span>(term <span class="sc">==</span> <span class="st">"Partner1"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb60-2"><a href="" aria-label="2"></a>  <span class="fu">group_by</span>(beta) <span class="sc">|&gt;</span></span>
-<span id="cb60-3"><a href="" aria-label="3"></a>  <span class="fu">summarise</span>(<span class="at">power =</span> <span class="fu">sum</span>(p.value <span class="sc">&lt;</span> <span class="fl">0.05</span>) <span class="sc">/</span> <span class="fu">n</span>(), <span class="at">estimate =</span> <span class="fu">mean</span>(estimate))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="" aria-label="1"></a>df.out <span class="sc">|&gt;</span> <span class="fu">filter</span>(term <span class="sc">==</span> <span class="st">"Partner1"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb58-2"><a href="" aria-label="2"></a>  <span class="fu">group_by</span>(beta) <span class="sc">|&gt;</span></span>
+<span id="cb58-3"><a href="" aria-label="3"></a>  <span class="fu">summarise</span>(<span class="at">power =</span> <span class="fu">sum</span>(p.value <span class="sc">&lt;</span> <span class="fl">0.05</span>) <span class="sc">/</span> <span class="fu">n</span>(), <span class="at">estimate =</span> <span class="fu">mean</span>(estimate))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 3
    beta power estimate
@@ -1064,6 +1048,7 @@ Human   -1</code></pre>
 <li>test your assumptions</li>
 <li>choose the best model</li>
 </ul></li>
+<li>For questions, feel free to reach out to me: <a href="mailto:irene.plank@flinders.edu.au">irene.plank@flinders.edu.au</a></li>
 </ul>
 </section>
 <section id="references" class="slide level2 smaller scrollable">

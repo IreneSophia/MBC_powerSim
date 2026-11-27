@@ -8,4 +8,4 @@ The `_output` folder contains some simulation outcomes that take a bit longer to
 
 The script `utils.R` was not created by me, but is free to be distributed, see [License](https://github.com/shared-research/ordinalsim/blob/main/LICENSE.md). The script was created by Filippo Gambarota and Gianmarco Altoè and accompanies the paper *Ordinal regression models made easy. A tutorial on parameter interpretation, data simulation, and power analysis*, which I can highly recommend. 
 
-(c) Irene Sophia Plank, [10planki@gmail.com](mailto:10planki@gmail.com). 
+(c) Irene Sophia Plank
